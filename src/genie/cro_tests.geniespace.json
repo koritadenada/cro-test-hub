@@ -1,0 +1,75 @@
+{
+  "version": 2,
+  "config": {
+    "sample_questions": [
+      {
+        "id": "bbbd77a5fb76432dba3a88c8cd1e2b0d",
+        "question": [
+          "Which running tests need a decision today?"
+        ]
+      },
+      {
+        "id": "fb784167096944859d87c80cbf5ae528",
+        "question": [
+          "What is the win rate of completed tests per area?"
+        ]
+      },
+      {
+        "id": "81d57f43a63f4059942184c557e64344",
+        "question": [
+          "Which shipped winners bring the most monthly revenue?"
+        ]
+      },
+      {
+        "id": "6287ec8c06dc4f9f834a93576ff275c0",
+        "question": [
+          "Which running tests have a traffic split problem?"
+        ]
+      },
+      {
+        "id": "a01583b29e0d480982b01c1e037031b9",
+        "question": [
+          "Which tests are planned to start next month?"
+        ]
+      }
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {
+        "identifier": "main.cro_test_hub.experiment_daily"
+      },
+      {
+        "identifier": "main.cro_test_hub.experiment_results"
+      },
+      {
+        "identifier": "main.cro_test_hub.experiment_summary"
+      },
+      {
+        "identifier": "main.cro_test_hub.experiments"
+      },
+      {
+        "identifier": "main.cro_test_hub.projects"
+      }
+    ]
+  },
+  "instructions": {
+    "text_instructions": [
+      {
+        "id": "d0c717f93d3f43ed9f05ec25e33ed74a",
+        "content": [
+          "You answer questions about the CRO (conversion rate optimisation) team's A/B tests across the company's web products.\n",
+          "- projects: one row per web product (project_id, project_name, area, funnel, daily_visitors, baseline_cr, avg_order_value).\n",
+          "- experiments: one row per A/B test (test_key such as CRO-140, project_id, name, hypothesis, funnel_step, primary_metric, owner, status = idea, planned, running or completed, decision = Shipped, Rejected or Inconclusive, start_date, end_date).\n",
+          "- experiment_summary: one row per test with data: best variant against control, lift (relative, 0.21 means +21%), lift_ci_low and lift_ci_high (95% interval), p_value, chance_to_beat, split_p_value, sample_progress, days_running, verdict, monthly_revenue_impact.\n",
+          "- experiment_results: per test and variant; experiment_daily: per test, variant and day.\n",
+          "Join tests to products on project_id, and results to tests on test_key.\n",
+          "A result is significant when p_value < 0.05. A test needs a decision when it is running and its verdict is Winner or Loser, or when split_p_value < 0.01 (the traffic split is off, so the result can't be trusted yet).\n",
+          "Show lift and conversion rates as percentages with one decimal, money in US dollars ($), like the app. Win rate = shipped tests / completed tests.\n",
+          "When a question starts with [Context: test CRO-...], the user is on that test's page: answer about that test (filter on its test_key) unless they clearly ask about something else.\n",
+          "Write plain sentences and short lists. Use colons or commas instead of long dashes.\n"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+# The app (AppKit). Results are read from Unity Catalog through the SQL warehouse, the registry lives in Lakebase.
+# One app for every team: results and Genie run as the signed-in user (config/queries/*.obo.sql), so Unity Catalog's
+# row filter policy shows each person the products of their team groups (src/governance/teams.json).
+resources:
+  apps:
+    cro_app:
+      name: ${var.app_name}
+      description: "CRO test hub: launch A/B tests, collect results, plan the roadmap"
+      source_code_path: ../src/app
+      user_api_scopes: [sql, dashboards.genie]
+      config:
+        command: ["npm", "run", "start"]
+        env:
+          - name: DATABRICKS_WAREHOUSE_ID
+            value_from: sql-warehouse
+          - name: LAKEBASE_ENDPOINT
+            value_from: postgres
+          - name: CRO_SCHEMA
+            value: ${var.catalog}.${var.schema}
+          - name: DATABRICKS_GENIE_SPACE_ID
+            value_from: genie-space
+      resources:
+        - name: genie-space
+          genie_space:
+            name: cro-tests
+            space_id: ${resources.genie_spaces.cro_tests.id}
+            permission: CAN_RUN
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        - name: postgres
+          postgres:
+            branch: projects/${resources.postgres_projects.registry.project_id}/branches/production
+            database: projects/${resources.postgres_projects.registry.project_id}/branches/production/databases/databricks-postgres
+            permission: CAN_CONNECT_AND_CREATE

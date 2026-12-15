@@ -1,0 +1,12 @@
+# Lakebase (Postgres) for what the CRO team writes: the test registry, the roadmap and the activity log.
+# One project; its default branch and database are created with it.
+resources:
+  postgres_projects:
+    registry:
+      project_id: ${var.lakebase_project}
+      display_name: CRO test hub registry
+      pg_version: 17
+      # the bundle's permissions apply here too, so the app's service principal is listed to keep its access
+      permissions:
+        - level: CAN_USE
+          service_principal_name: ${resources.apps.cro_app.service_principal_client_id}

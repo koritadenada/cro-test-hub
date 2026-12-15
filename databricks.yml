@@ -1,0 +1,41 @@
+# CRO test hub: one app to launch A/B tests, collect their results and plan the test roadmap across products.
+# Synthetic test data in Unity Catalog, the test registry in Lakebase, the app on Databricks Apps.
+bundle:
+  name: cro-test-hub
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog that holds the schema of this project
+  schema:
+    description: Schema for the test data (projects, experiments, daily facts, results)
+    default: cro_test_hub
+  warehouse_id:
+    description: SQL warehouse the app reads the results with
+    lookup:
+      warehouse: Serverless Starter Warehouse
+  app_name:
+    description: Name of the app (lowercase letters, numbers and hyphens, 26 characters at most)
+    default: cro-test-hub
+  lakebase_project:
+    description: Lakebase project that keeps the test registry and roadmap; unique in the workspace
+    default: cro-test-hub
+  seed:
+    description: Seed of the synthetic data
+    default: "42"
+  collaborators:
+    description: Comma-separated users who also deploy and run this bundle; the data job gives them the catalog
+    default: ""
+
+targets:
+  # Deploy with: databricks bundle deploy --profile <your-profile> --var catalog=<your catalog>
+  # To share one deployment with colleagues, set a fixed root_path and list them under permissions.
+  dev:
+    default: true
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: main
+      collaborators: ""

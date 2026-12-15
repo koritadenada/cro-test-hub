@@ -1,0 +1,8 @@
+# The test data. Its grants are set by the data job (src/governance/team_scope.py), not here: grants managed by the
+# bundle would revoke the teams' grants on every deploy.
+resources:
+  schemas:
+    cro:
+      catalog_name: ${var.catalog}
+      name: ${var.schema}
+      comment: A/B test data of the CRO test hub (synthetic) - projects, experiments, daily facts, results

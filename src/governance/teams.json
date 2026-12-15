@@ -1,0 +1,57 @@
+{
+  "_comment": "The teams: which products each sees (a list, or \"all\"), which tables (optional \"tables\", default all), its group, its App Space, and its members. Members of a team group see that team's products everywhere (app, SQL, dashboards, Genie); someone in no team group sees what their own grants allow. Read by src/governance/team_scope.py (the data job) and scripts/deploy_teams.py. Add the users of each team under \"members\".",
+  "teams": [
+    {
+      "key": "cro",
+      "label": "CRO team",
+      "role": "role-cro-team",
+      "space": "cro-team-apps",
+      "members": [],
+      "products": [
+        "ess-image",
+        "ess-pdf",
+        "ess-scan",
+        "prod-notes",
+        "prod-docs",
+        "prod-focus"
+      ]
+    },
+    {
+      "key": "growth",
+      "label": "Growth team",
+      "role": "role-growth-team",
+      "space": "growth-team-apps",
+      "members": [],
+      "products": [
+        "career-cover",
+        "career-interview",
+        "career-resume",
+        "self-traits",
+        "self-strengths",
+        "self-mind"
+      ]
+    },
+    {
+      "key": "leadership",
+      "label": "Leadership",
+      "role": "role-leadership",
+      "space": "leadership-apps",
+      "description": "Apps for leadership: every product, read-only.",
+      "members": [],
+      "products": "all"
+    },
+    {
+      "key": "finance",
+      "label": "Finance",
+      "role": "role-finance",
+      "space": "finance-apps",
+      "description": "Apps for finance: revenue impact and test summaries of every product, no raw daily traffic.",
+      "members": [],
+      "products": "all",
+      "tables": [
+        "projects",
+        "experiment_summary"
+      ]
+    }
+  ]
+}

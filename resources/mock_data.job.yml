@@ -1,0 +1,37 @@
+resources:
+  jobs:
+    mock_data:
+      name: cro-test-hub-mock-data
+      description: Generates the synthetic A/B test data (projects, experiments, daily facts, results) as of today, lets the apps read the catalog, and applies the CRO team's row filter policy
+      performance_target: STANDARD
+      tags:
+        project: ${bundle.name}
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+      parameters:
+        - name: seed
+          default: ${var.seed}
+        - name: as_of
+          default: ""
+      tasks:
+        - task_key: generate
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/mock_data/generate.py
+            parameters: ["--catalog", "${var.catalog}", "--schema", "${resources.schemas.cro.name}",
+                         "--seed", "{{job.parameters.seed}}", "--as-of", "{{job.parameters.as_of}}",
+                         "--grant-to", "${resources.apps.cro_app.service_principal_client_id},${var.collaborators}"]
+        # who sees which products (teams.json): ABAC row filter policy, the teams table and the schema's grants
+        # (rewriting the tables drops their tags)
+        - task_key: team_scope
+          depends_on:
+            - task_key: generate
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/governance/team_scope.py
+            parameters: ["--catalog", "${var.catalog}", "--schema", "${resources.schemas.cro.name}",
+                         "--teams", "${workspace.file_path}/src/governance/teams.json",
+                         "--readers", "${resources.apps.cro_app.service_principal_client_id}",
+                         "--collaborators", "${var.collaborators}"]
